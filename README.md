@@ -21,7 +21,53 @@ Built by **Idriss Makhanu** for **Stellar Hacks: Full Orbit** (December 14–29,
 | 3. Attack: Agent pays unapproved attacker (1 XLM) | BLOCKED | `VaultError #6 (MerchantNotAllowed)` |
 | 4. Attack: Agent exceeds 10 XLM daily cap (8 XLM) | BLOCKED | `VaultError #9 (DailyLimitExceeded)` |
 | 5. Attack: Agent calls `set_policy` to raise cap | BLOCKED | `VaultError #5 (ForbiddenAction)` |
+## Architecture
 
+Every transaction spending from `AgentVault` passes through Soroban's native `__check_auth` hook before a single stroop can move:
+
+```text
+                    +-----------------------------+
+                    |   Stellar Tx + Auth Entry   |
+                    |   (fee-payer: owner-dev)    |
+                    +--------------+--------------+
+                                   |
+                                   v
+                    +-----------------------------+
+                    |  AgentVault::__check_auth() |
+                    |  Soroban Protocol 30 (Wasm) |
+                    +--------------+--------------+
+                                   |
+                   1. ed25519_verify (forged -> trap)
+                                   |
+            +----------------------+----------------------+
+            |                      |                      |
+            v                      v                      v
+     [Owner pubkey]          [Unknown key]         [Agent pubkey]
+            |                      |                      |
+            v                      v                      v
+   +-----------------+   +------------------+   +---------------------+
+   |     ALLOWED     |   |     REJECTED     |   |   Policy Firewall   |
+   | set_policy      |   |  VaultError #2   |   |---------------------|
+   | set_merchant    |   |  UnknownSigner   |   | • Contract transfer |
+   | set_paused      |   +------------------+   |   & from=vault (#5) |
+   | set_agent       |                          | • Token policy (#7) |
+   +-----------------+                          | • Not paused   (#3) |
+                                                | • Not expired  (#4) |
+                                                | • Merchant OK  (#6) |
+                                                | • Amount > 0   (#8) |
+                                                | • UTC daily cap     |
+                                                |   checked_add  (#9) |
+                                                +----------+----------+
+                                                           |
+                                              +------------+------------+
+                                              |                         |
+                                              v                         v
+                                        [Rule fails]              [Checks pass]
+                                      VaultError #3-#9         Update SpendWindow
+                                      Atomic rollback          Authorize transfer
+```
+
+*Note: If a single transaction batches multiple transfers, `SpendWindow` updates inside the auth-context loop so split transfers cannot bypass `daily_limit`, and any failure rolls back the entire call atomically.*
 ## Why This Exists
 
 Giving an AI agent a normal wallet private key means a prompt injection, retry loop, or code bug can drain the entire balance. AgentVault separates the **Owner** key from the **Agent** key and enforces every rule on-chain:
@@ -70,3 +116,6 @@ Giving an AI agent a normal wallet private key means a prompt injection, retry l
 ### 1. Run the Rust Unit Tests (no network or keys needed)
 ```bash
 cargo test -p agent-vault
+## License
+
+Released under the [MIT License](LICENSE).
