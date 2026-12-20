@@ -5,7 +5,9 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "demo": "node demo/run-demo.mjs"
+    "demo": "node demo/run-demo.mjs",
+    "api": "node demo/paid-api.mjs",
+    "agent": "node demo/agent-client.mjs"
   },
   "keywords": [],
   "author": "",

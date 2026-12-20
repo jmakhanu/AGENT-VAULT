@@ -8,6 +8,9 @@ This repo holds **AgentVault**, a custom Soroban smart-account wallet (Rust, Pro
 - `contracts/agent-vault/src/lib.rs` — `#![no_std]` smart account implementing `__check_auth`
 - `contracts/agent-vault/src/test.rs` — 9 host-side unit tests (`ed25519-dalek = "2"` dev-dependency)
 - `demo/run-demo.mjs` — End-to-end Testnet demo (`npm run demo`, ES module)
+- `demo/vault-client.mjs` — Shared Testnet signing and `VaultError` decoding helper (`invokeAsVault`)
+- `demo/paid-api.mjs` — Local HTTP `402` merchant server verifying SEP-41 `transfer` events via RPC (`npm run api`)
+- `demo/agent-client.mjs` — AI agent client running `402` → pay → `200` → replay `409` → prompt-injection `#6` (`npm run agent`)
 - `.env.example` — Environment template (never commit or read real secrets from `.env`)
 
 ## Commands
@@ -15,6 +18,7 @@ This repo holds **AgentVault**, a custom Soroban smart-account wallet (Rust, Pro
 - **Build Wasm:** `stellar contract build` (outputs `target/wasm32v1-none/release/agent_vault.wasm`). Do **not** substitute `cargo build --target wasm32v1-none`; `stellar contract build` applies the flags and metadata Soroban expects. Requires Rust 1.84+ and `wasm32v1-none` target.
 - **Unit tests:** `cargo test -p agent-vault` (runs locally with no network or keys).
 - **Live Testnet demo:** `npm run demo` (each run spends 3 XLM from the 10 XLM UTC daily cap on the deployed Testnet vault).
+- **HTTP `402` demo:** `npm run api` in one terminal, `npm run agent` in another (spends `0.1 XLM` per run).
 
 ## Contract & SDK Gotchas
 
