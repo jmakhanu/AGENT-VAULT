@@ -1,0 +1,18 @@
+{
+  "name": "agent-guard-wallet",
+  "version": "1.0.0",
+  "description": "## Project Structure",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "demo": "node demo/run-demo.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0",
+    "dotenv": "^18.0.10"
+  }
+}
